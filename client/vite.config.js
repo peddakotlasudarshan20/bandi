@@ -8,6 +8,6 @@ export default defineConfig({
     // The hire is split by the same function in the browser preview and on the server.
     alias: { '@shared': fileURLToPath(new URL('../server/src/lib', import.meta.url)) },
   },
-  server: { proxy: { '/api': 'http://localhost:5000' } },
+  server: { port: 3000, proxy: { '/api': 'http://localhost:5000' } },
   build: { chunkSizeWarningLimit: 1100 },
 });

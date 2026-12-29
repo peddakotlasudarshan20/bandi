@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Shared lorries for small vegetable farmers",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22"
   },
   "workspaces": [
     "client",

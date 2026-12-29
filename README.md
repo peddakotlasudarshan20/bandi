@@ -79,7 +79,7 @@ Decisions worth knowing about:
 
 ## Set up
 
-You need Node.js 20.19 or newer and MongoDB, either local or a free Atlas cluster.
+You need Node.js 22 or newer and MongoDB, either local or a free Atlas cluster.
 
 ```bash
 npm install
@@ -95,7 +95,7 @@ Fill in `.env`:
 
 ```bash
 npm run seed     # optional: adds sample farmers, lorries and prices, all labelled "Sample"
-npm run dev      # opens on http://localhost:5173
+npm run dev      # opens on http://localhost:3000
 ```
 
 For production, `npm run build` and then `npm start` serve everything on port 5000. To deploy on Vercel, import the
