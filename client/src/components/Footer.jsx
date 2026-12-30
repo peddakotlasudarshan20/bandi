@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="site-footer">
@@ -11,6 +13,7 @@ export default function Footer() {
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Rain forecasts come from{' '}
           <a href="https://open-meteo.com">Open-Meteo</a>. Prices are reported by farmers.
         </p>
+        <p><Link to="/privacy">Privacy</Link></p>
       </div>
     </footer>
   );

@@ -12,6 +12,7 @@ import MyTrips from './pages/MyTrips.jsx';
 import NewTrip from './pages/NewTrip.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Prices from './pages/Prices.jsx';
+import Privacy from './pages/Privacy.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import Trip from './pages/Trip.jsx';
 import Trips from './pages/Trips.jsx';
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/admin" element={<RequireUser admin><Admin /></RequireUser>} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
