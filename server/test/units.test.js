@@ -3,7 +3,7 @@ import test from 'node:test';
 import { indiaDay } from '../src/lib/dates.js';
 import { splitHire } from '../src/lib/money.js';
 import { median } from '../src/services/prices.js';
-import { straightLineKm } from '../src/services/roads.js';
+import { straightLineKm } from '../src/lib/geo.js';
 
 test('the hire is split by weight', () => {
   assert.deepEqual(splitHire(6000, [{ kg: 1000 }, { kg: 2000 }]), [2000, 4000]);

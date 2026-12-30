@@ -43,6 +43,7 @@ export const tripBody = (over = {}) => ({
   departAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
   capacityKg: 2000,
   hireRupees: 5000,
+  driver: { name: 'Ravi', phone: '9876543210', vehicle: 'ap 39 tb 1234', upi: 'ravi@ybl' },
   load: { crop: 'Tomato', kg: 500 },
   ...over,
 });
