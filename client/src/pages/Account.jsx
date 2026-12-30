@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { Input, Select } from '../components/Field.jsx';
+import { Input } from '../components/Field.jsx';
 import GoogleButton from '../components/GoogleButton.jsx';
+import PlaceInput from '../components/PlaceInput.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { useApi } from '../lib/useApi.js';
 import { useForm } from '../lib/useForm.js';
-import { usePlaces } from '../lib/usePlaces.js';
 
 const PhoneInput = (props) => (
   <Input
@@ -21,10 +21,9 @@ const PhoneInput = (props) => (
 
 function PasswordForm({ isNew }) {
   const { signIn, register } = useAuth();
-  const { towns } = usePlaces();
   const { field, submit, sending, message } = useForm(
-    { login: '', name: '', phone: '', email: '', password: '', town: 'madanapalle' },
-    ({ login, password, ...details }) => (isNew ? register({ ...details, password }) : signIn({ login, password })),
+    { login: '', name: '', phone: '', email: '', password: '', town: null },
+    ({ login, password, town, ...details }) => (isNew ? register({ ...details, password, town: town?.id }) : signIn({ login, password })),
   );
 
   return (
@@ -45,7 +44,7 @@ function PasswordForm({ isNew }) {
         autoComplete={isNew ? 'new-password' : 'current-password'}
         {...field('password')}
       />
-      {isNew && <Select label="Your town" hint="Or the nearest one" options={towns} {...field('town')} />}
+      {isNew && <PlaceInput label="Where you farm" {...field('town')} />}
       {message && <p className="notice notice-bad" role="alert">{message}</p>}
       <button className="button" disabled={sending}>
         {isNew ? (sending ? 'Creating…' : 'Create account') : sending ? 'Signing in…' : 'Sign in'}
@@ -57,9 +56,8 @@ function PasswordForm({ isNew }) {
 // Google gives a name and an email. Farmers on a lorry also need a number to call.
 function GoogleDetails({ name, credential }) {
   const { signInWithGoogle } = useAuth();
-  const { towns } = usePlaces();
-  const { field, submit, sending, message } = useForm({ phone: '', town: 'madanapalle' }, ({ phone, town }) =>
-    signInWithGoogle({ credential, phone, town }));
+  const { field, submit, sending, message } = useForm({ phone: '', town: null }, ({ phone, town }) =>
+    signInWithGoogle({ credential, phone, town: town?.id ?? '' }));
 
   return (
     <div className="wrap page narrow">
@@ -67,7 +65,7 @@ function GoogleDetails({ name, credential }) {
       <p>Welcome{name && `, ${name}`}. Add these once, and next time Google signs you straight in.</p>
       <form onSubmit={submit} noValidate>
         <PhoneInput {...field('phone')} />
-        <Select label="Your town" hint="Or the nearest one" options={towns} {...field('town')} />
+        <PlaceInput label="Where you farm" {...field('town')} />
         {message && <p className="notice notice-bad" role="alert">{message}</p>}
         <button className="button" disabled={sending}>{sending ? 'Creating…' : 'Create account'}</button>
       </form>

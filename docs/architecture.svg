@@ -12,7 +12,7 @@
     <rect x="30" y="300" width="180" height="96" rx="6" fill="#f7b718"/>
   </g>
   <g font-size="19" font-weight="700"><text x="50" y="148">Farmer</text><text x="50" y="338">Admin</text></g>
-  <g font-size="15"><text x="50" y="172">Joins and arranges</text><text x="50" y="191">lorries, adds prices</text><text x="50" y="362">Manages users, trips</text><text x="50" y="381">and prices, sees logs</text></g>
+  <g font-size="15"><text x="50" y="172">Joins, pays the driver</text><text x="50" y="191">by UPI, adds prices</text><text x="50" y="362">Manages users, trips</text><text x="50" y="381">and prices, sees logs</text></g>
 
   <rect x="300" y="60" width="520" height="436" rx="8" fill="#eef3fa" stroke="#153a8a" stroke-width="2"/>
   <rect x="322" y="82" width="476" height="112" rx="6" fill="#153a8a"/>
@@ -35,7 +35,7 @@
   <g fill="#fff" stroke="#0f7a4d" stroke-width="1.5">
     <rect x="952" y="84" width="196" height="66" rx="4"/><rect x="952" y="166" width="196" height="66" rx="4"/><rect x="952" y="248" width="196" height="66" rx="4"/><rect x="952" y="330" width="196" height="66" rx="4"/><rect x="952" y="412" width="196" height="66" rx="4"/>
   </g>
-  <g font-size="16" font-weight="700"><text x="968" y="112">users</text><text x="968" y="194">trips</text><text x="968" y="276">pricereports</text><text x="968" y="358">activitylogs</text><text x="968" y="440">roaddistances</text></g>
+  <g font-size="16" font-weight="700"><text x="968" y="112">users</text><text x="968" y="194">trips</text><text x="968" y="276">pricereports</text><text x="968" y="358">activitylogs</text><text x="968" y="440">places, roaddistances</text></g>
   <g font-size="14"><text x="968" y="134">hashed passwords, roles</text><text x="968" y="216">lorry and its loads</text><text x="968" y="298">what farmers were paid</text><text x="968" y="380">who did what, and when</text><text x="968" y="462">looked up once, then kept</text></g>
 
   <g stroke="#16203a" stroke-width="2.5" fill="none">
@@ -51,5 +51,5 @@
     <rect x="30" y="574" width="240" height="88" rx="6"/><rect x="330" y="574" width="240" height="88" rx="6"/><rect x="630" y="574" width="240" height="88" rx="6"/><rect x="930" y="574" width="240" height="88" rx="6"/>
   </g>
   <g font-size="18" font-weight="700"><text x="48" y="608">Google</text><text x="348" y="608">Gmail</text><text x="648" y="608">OSRM</text><text x="948" y="608">Open-Meteo</text></g>
-  <g font-size="15"><text x="48" y="634">Continue with Google</text><text x="348" y="634">Bookings, password resets</text><text x="648" y="634">Road distance and time</text><text x="948" y="634">Rain on the day</text></g>
+  <g font-size="15"><text x="48" y="634">Continue with Google</text><text x="348" y="634">Bookings, password resets</text><text x="648" y="634">Road distance and time</text><text x="948" y="634">Rain, and place search</text></g>
 </svg>

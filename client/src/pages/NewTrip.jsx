@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import DriverFields, { driverBody, driverValues } from '../components/DriverFields.jsx';
 import { Input, Select } from '../components/Field.jsx';
 import Lorry, { colorLoads } from '../components/lorry/Lorry.jsx';
+import PlaceInput from '../components/PlaceInput.jsx';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { indiaDateTime, indiaToday, kg, perKg } from '../lib/format.js';
+import { readLastPlace } from '../lib/lastPlace.js';
 import { toNumber, useForm } from '../lib/useForm.js';
 import { usePlaces } from '../lib/usePlaces.js';
 
@@ -18,7 +21,7 @@ export default function NewTrip() {
 
   const { values, field, submit, sending, message } = useForm(
     {
-      from: params.get('from') ?? user.town,
+      from: params.get('from') ? { id: params.get('from'), name: params.get('near') ?? '' } : readLastPlace() ?? user.town,
       market: params.get('market') ?? '',
       pickup: '',
       departAt: indiaToday(new Date(Date.now() + DAY)),
@@ -26,6 +29,7 @@ export default function NewTrip() {
       capacityKg: '4000',
       hireRupees: '',
       note: '',
+      ...driverValues(),
       'load.crop': params.get('crop') ?? 'Tomato',
       'load.kg': params.get('kg') ?? '',
     },
@@ -33,13 +37,14 @@ export default function NewTrip() {
       const { trip } = await api('/trips', {
         method: 'POST',
         body: {
-          from: v.from,
+          from: v.from?.id,
           market: v.market || undefined,
           pickup: v.pickup,
           departAt: indiaDateTime(v.departAt, v.time),
           capacityKg: toNumber(v.capacityKg),
           hireRupees: toNumber(v.hireRupees),
           note: v.note,
+          driver: driverBody(v),
           load: { crop: v['load.crop'], kg: toNumber(v['load.kg']) },
         },
       });
@@ -66,8 +71,8 @@ export default function NewTrip() {
           <fieldset>
             <legend>The road</legend>
             <div className="field-row">
-              <Select label="Loading from" options={places.towns} {...field('from')} />
-              <Select label="Going to" options={places.markets} placeholder="Choose a market" {...field('market')} />
+              <PlaceInput label="Loading from" {...field('from')} />
+              <Select label="Going to" options={places.markets} groupBy="state" placeholder="Choose a market" {...field('market')} />
             </div>
             <Input label="Loading place" hint="A spot everyone nearby knows" placeholder="Market yard gate" maxLength={120} {...field('pickup')} />
             <div className="field-row">
@@ -82,6 +87,10 @@ export default function NewTrip() {
               <Input label="Hire for the whole lorry" unit="₹" type="number" inputMode="numeric" {...field('hireRupees')} />
             </div>
             <Input label="Note for other farmers (optional)" maxLength={300} {...field('note')} />
+          </fieldset>
+          <fieldset>
+            <legend>The driver</legend>
+            <DriverFields field={field} />
           </fieldset>
           <fieldset>
             <legend>Your load</legend>

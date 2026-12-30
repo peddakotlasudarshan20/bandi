@@ -9,6 +9,7 @@ import { User } from '../models/User.js';
 import { logActivity } from '../services/activity.js';
 import { emailReady } from '../services/email.js';
 import { readGoogleCredential } from '../services/google.js';
+import { getPlace } from '../services/places.js';
 import { emailResetLink, emailWelcome } from '../services/tripEmails.js';
 import { forgotSchema, googleSchema, loginSchema, registerSchema, resetSchema } from './schemas.js';
 
@@ -53,7 +54,8 @@ router.get('/options', (_req, res) => {
 
 router.post('/register', limiter, validateBody(registerSchema), async (req, res) => {
   const { password, ...details } = req.body;
-  const user = await createUser({ ...details, passwordHash: await bcrypt.hash(password, 10) });
+  const home = await getPlace(details.town, 'town');
+  const user = await createUser({ ...details, home, passwordHash: await bcrypt.hash(password, 10) });
   startSession(res, user);
   await logActivity('registered', user, 'with a password');
   await emailWelcome(user);
@@ -93,7 +95,8 @@ router.post('/google', limiter, validateBody(googleSchema), async (req, res) => 
 
   if (!phone || !town) return res.json({ needsDetails: true, name: google.name });
 
-  const user = await createUser({ ...google, name: google.name || 'Farmer', emailVerified: true, phone, town });
+  const home = await getPlace(town, 'town');
+  const user = await createUser({ ...google, home, name: google.name || 'Farmer', emailVerified: true, phone, town });
   startSession(res, user);
   await logActivity('registered', user, 'with Google');
   await emailWelcome(user);

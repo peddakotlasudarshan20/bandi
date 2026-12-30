@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { splitHire } from '@shared/money.js';
 import ConfirmButton from '../components/ConfirmButton.jsx';
+import DriverCard from '../components/DriverCard.jsx';
 import { Input, Select } from '../components/Field.jsx';
 import Lorry, { colorLoads } from '../components/lorry/Lorry.jsx';
+import PayDriver from '../components/PayDriver.jsx';
 import PriceForm from '../components/PriceForm.jsx';
 import { Failed, Loading, SampleTag } from '../components/Status.jsx';
 import { api } from '../lib/api.js';
@@ -35,6 +37,46 @@ function Rain({ trip }) {
   );
 }
 
+const PAYMENT = { due: 'Not paid', sent: 'Says paid', received: 'Paid' };
+
+function PaymentCell({ trip, load, confirm }) {
+  const [error, setError] = useState('');
+  if (!trip.isOwner || load.payment !== 'sent') return PAYMENT[load.payment];
+  return (
+    <>
+      <span>{PAYMENT.sent}</span>{' '}
+      <button className="button button-small" onClick={() => confirm(load).catch((e) => setError(e.message))}>Driver got it</button>
+      {error && <p className="field-error">{error}</p>}
+    </>
+  );
+}
+
+// The arranger's next step. Closing fixes the shares, which is what lets everyone pay.
+function Bookings({ trip, update }) {
+  const post = (path) => () => update(path, { method: 'POST' });
+  if (trip.closed) {
+    const paid = trip.loads.filter((load) => load.payment !== 'due').length;
+    return (
+      <section className="panel">
+        <h2>Bookings are closed</h2>
+        <p>{paid} of {trip.loads.length} {trip.loads.length === 1 ? 'farmer has' : 'farmers have'} paid the driver.</p>
+        {paid === 0 && <ConfirmButton label="Open bookings again" question="Shares can change again, and nobody can pay until you close." action={post('/reopen')} />}
+      </section>
+    );
+  }
+  return (
+    <section className="panel">
+      <h2>Ready to collect the hire?</h2>
+      <p>Close bookings when no more farmers are coming. Shares are then final, and everyone gets the driver’s QR code to pay.</p>
+      {trip.driver ? (
+        <ConfirmButton label="Close bookings" question="Nobody can join or leave after this. Each farmer is emailed their final share." action={post('/close')} />
+      ) : (
+        <p className="hint">Add the driver first.</p>
+      )}
+    </section>
+  );
+}
+
 function JoinForm({ trip, form }) {
   const { crops } = usePlaces();
   const left = trip.capacityKg - trip.bookedKg;
@@ -63,13 +105,16 @@ function TripView({ trip, setTrip }) {
   const { pathname } = useLocation();
   const [priceSaved, setPriceSaved] = useState(false);
   const open = trip.status === 'open' && !trip.departed;
-  const canJoin = open && user && !trip.isAboard && trip.bookedKg < trip.capacityKg;
+  const canJoin = open && !trip.closed && user && !trip.isAboard && trip.bookedKg < trip.capacityKg;
   const mine = trip.loads.find((load) => load.isMine);
+  const somePaid = trip.loads.some((load) => load.payment === 'sent' || load.payment === 'received');
+  const showPayments = trip.isAboard && trip.sharesFinal && trip.status === 'open';
 
   const update = async (path, options) => {
     const data = await api(`/trips/${trip.id}${path}`, options);
     setTrip(data);
   };
+  const json = (method, body) => ({ method, body });
   const form = useForm({ crop: 'Tomato', kg: '' }, (v) =>
     update('/loads', { method: 'POST', body: { crop: v.crop, kg: toNumber(v.kg) } }));
 
@@ -91,13 +136,13 @@ function TripView({ trip, setTrip }) {
       </p>
       {trip.status === 'cancelled' && <p className="notice notice-bad">This trip was cancelled by {trip.owner.name}.</p>}
 
-      <div className="trip-grid">
-        <section className="trip-main">
-          <div className="lorry-stage"><Lorry loads={loads} capacityKg={trip.capacityKg} /></div>
+      <div className="trip-grid trip-view">
+        <div className="lorry-stage"><Lorry loads={loads} capacityKg={trip.capacityKg} /></div>
+        <section className="trip-loads">
           <h2>Loads on this lorry</h2>
           <div className="table-scroll">
-            <table>
-              <thead><tr><th>Farmer</th><th>Crop</th><th className="num">Weight</th><th className="num">Share of hire</th></tr></thead>
+            <table className="loads">
+              <thead><tr><th>Farmer</th><th>Crop</th><th className="num">Weight</th><th className="num">Share of hire</th>{showPayments && <th>Payment</th>}</tr></thead>
               <tbody>
                 {trip.loads.map((load) => (
                   <tr key={load.id} className={load.isMine ? 'is-mine' : undefined}>
@@ -106,16 +151,19 @@ function TripView({ trip, setTrip }) {
                       {load.isMine ? 'You' : load.name}
                       {load.phone && !load.isMine && <a className="phone" href={`tel:+91${load.phone}`}>{load.phone}</a>}
                     </td>
-                    <td>{load.crop}</td>
+                    <td className="load-crop">{load.crop}</td>
                     <td className="num">{kg(load.kg)}</td>
                     <td className="num">{rupees(load.shareRupees)}</td>
+                    {showPayments && (
+                      <td><PaymentCell trip={trip} load={load} confirm={(l) => update(`/loads/${l.id}/received`, { method: 'POST' })} /></td>
+                    )}
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr><td colSpan="2">Total</td><td className="num">{kg(trip.bookedKg)}</td><td className="num">{rupees(trip.hireRupees)}</td></tr></tfoot>
+              <tfoot><tr><td colSpan="2">Total</td><td className="num">{kg(trip.bookedKg)}</td><td className="num">{rupees(trip.hireRupees)}</td>{showPayments && <td />}</tr></tfoot>
             </table>
           </div>
-          {open && !trip.isAboard && <p className="hint">Phone numbers appear once your load is on the lorry.</p>}
+          {open && !trip.isAboard && <p className="hint">The driver’s number and the farmers’ numbers appear once your load is on the lorry.</p>}
         </section>
 
         <aside className="trip-side">
@@ -127,26 +175,31 @@ function TripView({ trip, setTrip }) {
           </dl>
           {trip.note && <p className="note">{trip.note}</p>}
 
+          {showPayments && mine && <PayDriver trip={trip} load={mine} setPaid={(paid) => update('/loads/mine/paid', json('POST', { paid }))} />}
+          {mine && trip.status === 'open' && <DriverCard trip={trip} save={(driver) => update('/driver', json('PUT', driver))} />}
+          {trip.isOwner && open && <Bookings trip={trip} update={update} />}
+
           {canJoin && <JoinForm trip={trip} form={form} />}
-          {open && ready && !user && (
+          {open && trip.closed && !trip.isAboard && <p className="notice">Bookings for this lorry are closed.</p>}
+          {open && !trip.closed && ready && !user && (
             <div className="panel">
               <h2>Put your load on</h2>
-              <p>Sign in to join this lorry and see phone numbers.</p>
+              <p>Sign in to join this lorry and see the driver’s number.</p>
               <Link className="button" to="/sign-in" state={{ from: pathname }}>Sign in</Link>
             </div>
           )}
-          {open && !trip.isAboard && trip.bookedKg >= trip.capacityKg && <p className="notice">This lorry is full.</p>}
-          {open && mine && (
+          {open && !trip.closed && !trip.isAboard && trip.bookedKg >= trip.capacityKg && <p className="notice">This lorry is full.</p>}
+          {open && mine && (trip.isOwner ? !somePaid : !trip.closed) && (
             <div className="panel">
               <h2>You’re on this lorry</h2>
-              <p>Your share is <strong>{rupees(mine.shareRupees)}</strong> for {kg(mine.kg)}. It drops if more farmers join.</p>
+              <p>Your share is <strong>{rupees(mine.shareRupees)}</strong> for {kg(mine.kg)}. {trip.closed ? 'It is final.' : 'It drops if more farmers join. You pay after bookings close.'}</p>
               {trip.isOwner ? (
                 <ConfirmButton
                   label="Cancel trip"
                   question={trip.loads.length > 1 ? 'This cancels the lorry for every farmer on it. Call them first.' : 'This takes the lorry off Bandi.'}
                   action={() => update('/cancel', { method: 'POST' })}
                 />
-              ) : (
+              ) : !trip.closed && (
                 <ConfirmButton
                   label="Take my load off"
                   question="Your space goes to someone else, and the other farmers pay more."

@@ -1,12 +1,13 @@
 import { siteUrl } from '../config/env.js';
-import { findMarket, findTown } from '../data/places.js';
+import { findMarket } from '../data/places.js';
 import { splitHire } from '../lib/money.js';
 import { sendEmail } from './email.js';
+import { placeOf } from './places.js';
 
 const when = (date) =>
   new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(date);
 
-export const tripName = (trip) => `${findTown(trip.from)?.name} to ${findMarket(trip.market)?.name}`;
+export const tripName = (trip) => `${placeOf(trip.origin, trip.from).name} to ${findMarket(trip.market)?.name}`;
 const tripLink = (trip) => ({ label: 'See the trip', url: `${siteUrl()}/trips/${trip.id}` });
 const hello = (user) => `Hello ${user.name},`;
 
@@ -63,6 +64,23 @@ export const emailTripCancelled = (trip) =>
       }),
     ),
   );
+
+export function emailPayDriver(trip) {
+  const shares = splitHire(trip.hireRupees, trip.loads);
+  return Promise.all(
+    trip.loads.map(({ farmer }, i) =>
+      sendEmail(farmer, {
+        subject: `Your share is final: Rs ${shares[i]} for ${tripName(trip)}`,
+        lines: [
+          hello(farmer),
+          `Bookings are closed, so your share will not change. Pay Rs ${shares[i]} straight to the driver, ${trip.driver.name}.`,
+          'Open the trip to call the driver or to pay with the QR code. Check the name in your UPI app before you pay.',
+        ],
+        link: tripLink(trip),
+      }),
+    ),
+  );
+}
 
 export const emailResetLink = (user, token) =>
   sendEmail(user, {

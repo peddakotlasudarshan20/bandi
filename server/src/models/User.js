@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { placeOf, placeName } from '../services/places.js';
+import { placeFields } from './Place.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,6 +13,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, select: false },
     googleId: { type: String, select: false },
     town: { type: String, required: true },
+    home: { type: new mongoose.Schema(placeFields, { _id: false }) },
     role: { type: String, enum: ['farmer', 'admin'], default: 'farmer' },
     blocked: { type: Boolean, default: false },
     // Part of every session. Raising it signs the user out everywhere.
@@ -28,7 +31,8 @@ userSchema.index({ email: 1 }, whenSet('email'));
 userSchema.index({ googleId: 1 }, whenSet('googleId'));
 
 userSchema.methods.toPublic = function toPublic() {
-  return { id: this.id, name: this.name, phone: this.phone, email: this.email, town: this.town, role: this.role };
+  const { id, name, phone, email, role } = this;
+  return { id, name, phone, email, role, town: placeName(placeOf(this.home, this.town)) };
 };
 
 export const User = mongoose.model('User', userSchema);

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
-const EMPTY = { towns: [], markets: [], crops: [] };
+const EMPTY = { markets: [], crops: [] };
 let request = null;
 
-// Towns, markets and crops never change during a visit, so every page shares one request.
+// Markets and crops never change during a visit, so every page shares one request.
 export function usePlaces() {
   const [places, setPlaces] = useState(EMPTY);
   useEffect(() => {

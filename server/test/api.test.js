@@ -151,8 +151,12 @@ test('compare: road distances are fetched once, and estimated when the service i
   const down = await visitor().get('/api/compare?from=madanapalle&crop=Tomato').expect(200);
   assert.equal(down.body.markets.find((m) => m.id === 'kolar').road.estimated, true);
 
-  fetchMock.mock.mockImplementation(async () =>
-    Response.json({ code: 'Ok', distances: [[0, 0, 1, 1, 1, 73316.8, 1, 1, 1]], durations: [[0, 0, 1, 1, 1, 4291, 1, 1, 1]] }));
+  // The place comes first in the request, then the eight nearest markets.
+  fetchMock.mock.mockImplementation(async (url) => {
+    const points = url.split('/driving/')[1].split('?')[0].split(';');
+    assert.equal(points.length, 9);
+    return Response.json({ code: 'Ok', distances: [points.map(() => 73316.8)], durations: [points.map(() => 4291)] });
+  });
   const calls = fetchMock.mock.callCount();
   for (let i = 0; i < 2; i += 1) {
     const up = await visitor().get('/api/compare?from=madanapalle&crop=Tomato').expect(200);

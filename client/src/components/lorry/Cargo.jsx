@@ -11,6 +11,16 @@ const CROP_COLORS = {
   Potato: '#b98a4e',
   Beans: '#5fae3a',
   Brinjal: '#5b2a78',
+  Cabbage: '#a9cf8a',
+  Cauliflower: '#f3eeda',
+  Carrot: '#ee7a22',
+  Capsicum: '#2f8f3a',
+  Okra: '#6b9b37',
+  Cucumber: '#4f8a34',
+  Garlic: '#efe6ee',
+  Ginger: '#cda766',
+  Banana: '#f2cf3b',
+  Mango: '#f5a623',
 };
 const PER_CRATE = 6;
 const STEP = { x: 0.59, y: 0.35, z: 0.53 };

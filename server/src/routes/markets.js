@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { CROPS, findMarket, findTown, MARKETS, TOWNS } from '../data/places.js';
+import { CROPS, findMarket, MARKETS } from '../data/places.js';
 import { indiaDay } from '../lib/dates.js';
 import { HttpError } from '../lib/httpError.js';
 import { requireUser } from '../middleware/auth.js';
@@ -7,28 +7,33 @@ import { validateBody, validateQuery } from '../middleware/validate.js';
 import { PriceReport } from '../models/PriceReport.js';
 import { Trip } from '../models/Trip.js';
 import { logActivity } from '../services/activity.js';
+import { getPlace, placeName, searchPlaces } from '../services/places.js';
 import { latestPrices } from '../services/prices.js';
-import { distancesFrom } from '../services/roads.js';
-import { compareSchema, cropFilterSchema, priceSchema } from './schemas.js';
+import { distancesFrom, nearestMarkets } from '../services/roads.js';
+import { compareSchema, cropFilterSchema, placeSearchSchema, priceSchema } from './schemas.js';
 
 const router = Router();
 const named = ({ id, name }) => ({ id, name });
 
 router.get('/places', (_req, res) => {
   res.json({
-    towns: TOWNS.map(named),
     markets: MARKETS.map(({ id, name, state }) => ({ id, name, state })),
     crops: CROPS,
   });
 });
 
-// Distance and latest price for every market. The browser works out the money,
+router.get('/places/search', validateQuery(placeSearchSchema), async (req, res) => {
+  res.json({ places: (await searchPlaces(req.filters.q)).map(placeName) });
+});
+
+// Distance and latest price for the nearest markets. The browser works out the money,
 // so the farmer can change weight, hire or price without another request.
 router.get('/compare', validateQuery(compareSchema), async (req, res) => {
-  const town = findTown(req.filters.from);
-  const [roads, prices] = await Promise.all([distancesFrom(town), latestPrices(req.filters.crop)]);
+  const place = await getPlace(req.filters.from, 'from');
+  const markets = nearestMarkets(place);
+  const [roads, prices] = await Promise.all([distancesFrom(place, markets), latestPrices(req.filters.crop)]);
   res.json({
-    markets: MARKETS.map((market) => ({
+    markets: markets.map((market) => ({
       id: market.id,
       name: market.name,
       state: market.state,
@@ -45,7 +50,7 @@ router.get('/prices', validateQuery(cropFilterSchema), async (req, res) => {
     PriceReport.find({ crop })
       .sort({ soldOn: -1, updatedAt: -1 })
       .limit(30)
-      .populate('reporter', 'name town'),
+      .populate('reporter', 'name'),
   ]);
   res.json({
     latest: [...latest].map(([id, price]) => ({ market: named(findMarket(id)), ...price })),
