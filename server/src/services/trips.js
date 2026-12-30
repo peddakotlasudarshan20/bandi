@@ -1,8 +1,19 @@
 import { findMarket, findTown } from '../data/places.js';
 import { splitHire } from '../lib/money.js';
+import { Trip } from '../models/Trip.js';
+import { logActivity } from './activity.js';
+import { emailTripCancelled, tripName } from './tripEmails.js';
 
 export const populateTrip = (query) =>
-  query.populate('owner', 'name phone').populate('loads.farmer', 'name phone');
+  query.populate('owner', 'name phone email sample').populate('loads.farmer', 'name phone email sample');
+
+// Used by the farmer who arranged the lorry and by an admin.
+export async function cancelTrip(trip, by) {
+  const { modifiedCount } = await Trip.updateOne({ _id: trip._id, status: 'open' }, { $set: { status: 'cancelled' } });
+  if (!modifiedCount) return;
+  await logActivity('cancelled trip', by, tripName(trip));
+  await emailTripCancelled(trip);
+}
 
 // Shapes a trip for one viewer. Phone numbers are only for people on the lorry.
 export function presentTrip(trip, viewer) {

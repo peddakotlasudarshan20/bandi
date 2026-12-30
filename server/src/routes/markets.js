@@ -6,6 +6,7 @@ import { requireUser } from '../middleware/auth.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { PriceReport } from '../models/PriceReport.js';
 import { Trip } from '../models/Trip.js';
+import { logActivity } from '../services/activity.js';
 import { latestPrices } from '../services/prices.js';
 import { distancesFrom } from '../services/roads.js';
 import { compareSchema, cropFilterSchema, priceSchema } from './schemas.js';
@@ -81,6 +82,7 @@ router.post('/prices', requireUser, validateBody(priceSchema), async (req, res) 
     { $set: { rupeesPerKg, ...(tripId && { trip: tripId }) } },
     { upsert: true },
   );
+  await logActivity('added price', req.user, `${crop} at ${findMarket(market).name}: Rs ${rupeesPerKg} a kg`);
   res.status(201).json({ saved: true });
 });
 

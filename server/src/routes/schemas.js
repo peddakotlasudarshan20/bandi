@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CROPS, findMarket, findTown } from '../data/places.js';
 import { daysAgo, daysAhead, indiaDay } from '../lib/dates.js';
+import { ACTIONS } from '../services/activity.js';
 
 const town = z.string('Choose a town.').refine(findTown, 'Choose a town from the list.');
 const market = z.string('Choose a market.').refine(findMarket, 'Choose a market from the list.');
@@ -9,6 +10,17 @@ const phone = z
   .string('Enter your phone number.')
   .trim()
   .regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number.');
+const email = z
+  .string('Enter your email address.')
+  .trim()
+  .toLowerCase()
+  .max(120, 'Use a shorter email address.')
+  .pipe(z.email('Enter a full email address, such as name@example.com.'));
+const password = z
+  .string('Choose a password.')
+  .min(8, 'Use at least 8 characters.')
+  // bcrypt only reads the first 72 bytes
+  .refine((v) => Buffer.byteLength(v) <= 72, 'Use a shorter password.');
 const kg = z
   .number('Enter the weight in kg.')
   .int('Use whole kilograms.')
@@ -18,15 +30,31 @@ const kg = z
 export const registerSchema = z.object({
   name: z.string('Enter your name.').trim().min(2, 'Enter your name.').max(60, 'Use a shorter name.'),
   phone,
-  // bcrypt only reads the first 72 bytes
-  password: z
-    .string('Choose a password.')
-    .min(8, 'Use at least 8 characters.')
-    .refine((v) => Buffer.byteLength(v) <= 72, 'Use a shorter password.'),
+  email,
+  password,
   town,
 });
 
-export const loginSchema = z.object({ phone, password: z.string('Enter your password.').min(1, 'Enter your password.') });
+// One box takes either a phone number or an email address.
+export const loginSchema = z.object({
+  login: z.string('Enter your phone number or email.').trim().toLowerCase().min(1, 'Enter your phone number or email.').max(120),
+  password: z.string('Enter your password.').min(1, 'Enter your password.').max(200),
+});
+
+export const forgotSchema = z.object({ email });
+export const resetSchema = z.object({ token: z.string().regex(/^[a-f\d]{64}$/, 'This link is not complete.'), password });
+
+// Phone and town are only needed the first time, because Google does not know them.
+export const googleSchema = z.object({
+  credential: z.string().min(1).max(5000),
+  phone: phone.optional(),
+  town: town.optional(),
+});
+
+const page = z.coerce.number().int().min(1).max(10000).default(1);
+export const adminListSchema = z.object({ page, search: z.string().trim().max(60).default('') });
+export const adminLogSchema = z.object({ page, action: z.enum(ACTIONS).optional() });
+export const blockSchema = z.object({ blocked: z.boolean() });
 
 export const loadSchema = z.object({ crop, kg });
 
