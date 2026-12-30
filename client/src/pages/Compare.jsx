@@ -1,12 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Input, Select } from '../components/Field.jsx';
+import PlaceInput from '../components/PlaceInput.jsx';
 import { Failed, Loading, SampleTag } from '../components/Status.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { duration, kg, rupees, shortDay } from '../lib/format.js';
+import { readLastPlace, saveLastPlace } from '../lib/lastPlace.js';
 import { rankMarkets } from '../lib/takeHome.js';
 import { useApi } from '../lib/useApi.js';
 import { usePlaces } from '../lib/usePlaces.js';
+
+const QUICK_PICKS = [
+  { id: 'madanapalle', name: 'Madanapalle', area: 'Andhra Pradesh' },
+  { id: 'nashik-town', name: 'Nashik', area: 'Maharashtra' },
+  { id: 'agra-town', name: 'Agra', area: 'Uttar Pradesh' },
+  { id: 'oddanchatram-town', name: 'Oddanchatram', area: 'Tamil Nadu' },
+];
 
 function MarketRow({ market, best, scale, trade, price, onPrice }) {
   const { result, road } = market;
@@ -49,7 +58,7 @@ function MarketRow({ market, best, scale, trade, price, onPrice }) {
         ) : (
           <p className="hint">Type a price to see what you would keep.</p>
         )}
-        <Link className="market-link" to={`/trips?${new URLSearchParams({ from: trade.from, market: market.id })}`}>Lorries going there</Link>
+        <Link className="market-link" to={`/trips?${new URLSearchParams({ from: trade.from.id, near: trade.from.name, market: market.id })}`}>Lorries going there</Link>
       </div>
     </li>
   );
@@ -58,14 +67,20 @@ function MarketRow({ market, best, scale, trade, price, onPrice }) {
 export default function Compare() {
   const places = usePlaces();
   const { user } = useAuth();
-  const [from, setFrom] = useState(null);
+  const [chosen, setChosen] = useState(readLastPlace);
+  const [cleared, setCleared] = useState(false);
   const [crop, setCrop] = useState('Tomato');
   const [amounts, setAmounts] = useState({ kg: '800', capacityKg: '4000', ratePerKm: '45', commissionPercent: '5' });
   const [shared, setShared] = useState(true);
   const [ownPrices, setOwnPrices] = useState({});
 
-  const town = from ?? user?.town ?? 'madanapalle';
-  const { data, error, loading, reload } = useApi(`/compare?${new URLSearchParams({ from: town, crop })}`);
+  const place = chosen ?? (cleared ? null : user?.town ?? null);
+  const { data, error, loading, reload } = useApi(place && `/compare?${new URLSearchParams({ from: place.id, crop })}`);
+  const choosePlace = (next) => {
+    setChosen(next);
+    setCleared(!next);
+    saveLastPlace(next);
+  };
   const amount = (name) => ({
     value: amounts[name],
     onChange: (e) => setAmounts({ ...amounts, [name]: e.target.value }),
@@ -96,11 +111,11 @@ export default function Compare() {
   return (
     <div className="wrap page">
       <h1>Where to sell</h1>
-      <p>See what you would keep at each market after the lorry and the commission agent are paid.</p>
+      <p>See what you would keep at the markets nearest you, after the lorry and the commission agent are paid.</p>
       <div className="compare-grid">
         <form className="compare-form" onSubmit={(e) => e.preventDefault()}>
-          <Select label="Loading from" options={places.towns} value={town} onChange={(e) => setFrom(e.target.value)} />
-          <Select label="Crop" options={places.crops} value={crop} onChange={(e) => { setCrop(e.target.value); setOwnPrices({}); }} />
+          <PlaceInput label="Loading from" value={place} onChange={(e) => choosePlace(e.target.value)} />
+          <Select label="Crop" options={places.crops.length ? places.crops : [crop]} value={crop} onChange={(e) => { setCrop(e.target.value); setOwnPrices({}); }} />
           <Input label="Your weight" unit="kg" {...amount('kg')} />
           <Input label="Lorry carries" unit="kg" {...amount('capacityKg')} />
           <Input label="Hire per km" hint="Double it if you also pay for the empty trip back" unit="₹" {...amount('ratePerKm')} />
@@ -112,10 +127,20 @@ export default function Compare() {
           </fieldset>
         </form>
         <section aria-live="polite">
-          {problem && <p className="notice notice-bad">{problem}</p>}
-          {!problem && loading && <Loading what="markets" />}
-          {!problem && error && <Failed error={error} retry={reload} />}
-          {!problem && !loading && data && (
+          {!place && (
+            <div className="notice">
+              <p>Type where you load from to see the eight nearest markets. Or start with one of these:</p>
+              <div className="actions">
+                {QUICK_PICKS.map((pick) => (
+                  <button key={pick.id} type="button" className="button button-plain button-small" onClick={() => choosePlace(pick)}>{pick.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          {place && problem && <p className="notice notice-bad">{problem}</p>}
+          {place && !problem && loading && <Loading what="markets" />}
+          {place && !problem && error && <Failed error={error} retry={reload} />}
+          {place && !problem && !loading && data && (
             <>
               <p className="legend">
                 For {kg(inputs.kg)} of {crop.toLowerCase()}:
@@ -130,7 +155,7 @@ export default function Compare() {
                     market={market}
                     best={i === 0 && market.result?.net > 0}
                     scale={scale}
-                    trade={{ from: town }}
+                    trade={{ from: place }}
                     price={ownPrices[market.id] ?? ''}
                     onPrice={(value) => setOwnPrices({ ...ownPrices, [market.id]: value })}
                   />

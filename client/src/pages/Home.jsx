@@ -92,13 +92,18 @@ export default function Home() {
         <ol className="steps">
           <li>
             <h3>Check where to sell</h3>
-            <p>Compare eight markets by what you keep after hire and commission. The highest price is not always the best one.</p>
+            <p>Type your village and see what you would keep at the eight nearest markets, after hire and commission.</p>
             <Link to="/compare">Compare markets</Link>
           </li>
           <li>
             <h3>Get on a lorry</h3>
-            <p>Join one with space, or arrange your own and let others join. Your share drops as the lorry fills.</p>
+            <p>Join one near you, or agree a hire with a driver and let others join. Your share drops as it fills.</p>
             <Link to="/trips">Find a lorry</Link>
+          </li>
+          <li>
+            <h3>Call and pay the driver</h3>
+            <p>Call or WhatsApp the driver. When bookings close, scan the driver’s QR code with your exact share filled in.</p>
+            <Link to="/my-trips">See my trips</Link>
           </li>
           <li>
             <h3>Tell others the price</h3>

@@ -80,7 +80,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .section-tight { padding-top: 1.5rem; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .section h2 { font-size: 2.25rem; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 1.25rem; counter-reset: step; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.25rem; margin-top: 1.25rem; counter-reset: step; }
 .steps li { counter-increment: step; }
 .steps li::before { content: counter(step); display: block; font: 700 3.5rem/1 var(--display); color: var(--red); }
 .steps p { margin-bottom: 0.5rem; }
@@ -136,9 +136,38 @@ legend { font: 700 1.625rem/1.1 var(--display); padding: 0; margin-bottom: 0.75r
 .form-with-lorry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; margin-top: 1.5rem; }
 .lorry-side { position: sticky; top: 1.5rem; align-self: start; background: var(--marigold); border-radius: 6px; padding: 0 1.25rem 0.35rem; }
 
+/* Place search */
+.place-input { position: relative; }
+.place-list { position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto; background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; max-height: 19rem; overflow-y: auto; box-shadow: 0 8px 24px rgb(22 32 58 / 0.18); }
+.place-list li { padding: 0.65rem 0.8rem; cursor: pointer; line-height: 1.35; }
+.place-list li + li { border-top: 1px solid var(--line); }
+.place-list [aria-selected='true'] { background: #fff1c9; }
+.place-list span { color: var(--soft); font-size: 0.9375rem; }
+.place-list .place-note { color: var(--soft); cursor: default; }
+
+/* Driver and payment */
+.field-note { margin-bottom: 1rem; }
+.driver-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: 1.1875rem; }
+/* Commercial vehicles in India carry yellow plates with black letters. */
+.plate { background: var(--marigold); border: 2px solid #111; border-radius: 4px; color: #111; font: 700 1.125rem/1 var(--display); letter-spacing: 0.04em; padding: 0.3rem 0.5rem 0.2rem; }
+.link-text { background: none; border: 0; padding: 0.6rem 0 0; font: 400 1rem/1.4 var(--body); color: var(--blue); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.pay { border: 3px solid var(--blue); background: #fff; }
+.paid { background: #e4f3ec; }
+.qr { display: grid; place-items: center; margin: 0.75rem 0 1rem; }
+.qr svg { width: min(100%, 14rem); height: auto; }
+.pay-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0; margin: 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.pay-check { border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.pay .hint { margin-top: 0.5rem; }
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: block; text-align: center; margin-bottom: 1rem; } }
+
 /* Trip page */
 .trip-lead { font-size: 1.1875rem; }
 .trip-grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; margin-top: 1.25rem; }
+.trip-view { grid-template-areas: 'stage side' 'loads side'; grid-template-rows: auto 1fr; row-gap: 0; }
+.trip-view .lorry-stage { grid-area: stage; }
+.trip-view .trip-loads { grid-area: loads; }
+.trip-view .trip-side { grid-area: side; }
 .trip-side > .facts { margin-top: 0; }
 .lorry-stage { background: var(--marigold); border-radius: 6px; margin-bottom: 1.75rem; }
 .facts { margin: 0 0 1rem; }
@@ -214,12 +243,26 @@ tfoot td { font-weight: 600; border-bottom: 0; }
 .pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--soft); }
 
 @media (max-width: 62rem) {
+  /* On a phone, joining and paying come before the list of loads. */
+  .trip-view { grid-template-areas: 'stage' 'side' 'loads'; grid-template-rows: none; }
+  .trip-view .lorry-stage { margin-bottom: 0.5rem; }
+  .steps { grid-template-columns: 1fr 1fr; }
   .counts { grid-template-columns: repeat(3, 1fr); }
   .trip-grid, .form-with-lorry, .compare-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .lorry-side { position: static; order: -1; }
   .compare-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: end; }
 }
 @media (max-width: 48rem) {
+  .loads thead { display: none; }
+  .loads tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+  .loads td { padding: 0; border: 0; text-align: left; }
+  .loads td:nth-child(4) { grid-area: 1 / 2; text-align: right; font-weight: 600; }
+  .loads .load-crop { grid-area: 2 / 1; padding-left: 1.6rem; color: var(--soft); }
+  .loads td:nth-child(3) { grid-area: 2 / 2; text-align: right; color: var(--soft); }
+  .loads td:nth-child(5) { grid-column: 1 / 3; padding-left: 1.6rem; }
+  .loads tfoot tr { border: 0; }
+  .loads tfoot td:nth-child(2) { grid-area: 1 / 2; text-align: right; }
+  .loads tfoot td:nth-child(3) { grid-area: 2 / 2; font-weight: 600; color: inherit; }
   .menu-button { display: block; font: 600 1rem/1 var(--body); color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 4px; padding: 0.7rem 1rem; }
   .site-nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 1rem; }
   .site-nav.is-open { display: flex; }

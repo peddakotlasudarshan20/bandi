@@ -5,6 +5,7 @@ import { SampleTag } from './Status.jsx';
 function spaceText(trip) {
   if (trip.status === 'cancelled') return 'Cancelled';
   if (trip.departed) return 'Left';
+  if (trip.closed) return 'Bookings closed';
   const left = trip.capacityKg - trip.bookedKg;
   return left > 0 ? `${kg(left)} free` : 'Full';
 }

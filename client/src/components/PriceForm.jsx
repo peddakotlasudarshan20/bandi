@@ -24,7 +24,7 @@ export default function PriceForm({ trip, crop, onSaved }) {
       <h2>{trip ? `What did you get in ${trip.market.name}?` : 'Add a price you got'}</h2>
       {!trip && (
         <div className="field-row">
-          <Select label="Market" options={places.markets} placeholder="Choose a market" {...field('market')} />
+          <Select label="Market" options={places.markets} groupBy="state" placeholder="Choose a market" {...field('market')} />
           <Select label="Crop" options={places.crops} {...field('crop')} />
         </div>
       )}

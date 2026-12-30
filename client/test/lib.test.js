@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CRATES, cratesFor } from '../src/lib/crates.js';
 import { duration, indiaDateTime, rupees, tripTime } from '../src/lib/format.js';
+import { upiLink } from '../src/lib/upi.js';
 import { rankMarkets, takeHome } from '../src/lib/takeHome.js';
 
 const inputs = { kg: 1000, ratePerKm: 50, capacityKg: 4000, commissionPercent: 10, shared: true };
@@ -42,4 +43,11 @@ describe('formatting', () => {
     expect(indiaDateTime('', '04:30')).toBeUndefined();
   });
   test('durations', () => expect([duration(45), duration(60), duration(95)]).toEqual(['45 min', '1 h', '1 h 35 min']));
+});
+
+describe('paying the driver', () => {
+  test('the QR code holds the UPI ID and the exact share', () => {
+    const link = upiLink({ upi: 'ravi@ybl', name: 'Ravi & Sons', rupees: 1585, note: 'Lorry to Kolar' });
+    expect(link).toBe('upi://pay?pa=ravi@ybl&pn=Ravi%20%26%20Sons&am=1585.00&cu=INR&tn=Lorry%20to%20Kolar');
+  });
 });
