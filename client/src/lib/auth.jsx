@@ -25,6 +25,15 @@ export function AuthProvider({ children }) {
       async register(details) {
         setUser((await api('/auth/register', { method: 'POST', body: details })).user);
       },
+      // Answers { needsDetails: true } when a new farmer still has to give a phone number.
+      async signInWithGoogle(details) {
+        const result = await api('/auth/google', { method: 'POST', body: details });
+        if (result.user) setUser(result.user);
+        return result;
+      },
+      async resetPassword(details) {
+        setUser((await api('/auth/reset-password', { method: 'POST', body: details })).user);
+      },
       async signOut() {
         await api('/auth/logout', { method: 'POST' });
         setUser(null);

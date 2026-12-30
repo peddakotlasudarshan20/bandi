@@ -4,7 +4,9 @@ import { HttpError } from '../lib/httpError.js';
 import { requireUser } from '../middleware/auth.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { Trip } from '../models/Trip.js';
-import { populateTrip, presentTrip } from '../services/trips.js';
+import { logActivity } from '../services/activity.js';
+import { emailTripArranged, emailTripJoined, emailTripLeft, tripName } from '../services/tripEmails.js';
+import { cancelTrip, populateTrip, presentTrip } from '../services/trips.js';
 import { rainForTrip } from '../services/weather.js';
 import { loadSchema, tripFilterSchema, tripSchema } from './schemas.js';
 
@@ -31,13 +33,16 @@ router.get('/', validateQuery(tripFilterSchema), async (req, res) => {
 
 router.post('/', requireUser, validateBody(tripSchema), async (req, res) => {
   const { load, ...details } = req.body;
-  const trip = await Trip.create({
+  const created = await Trip.create({
     ...details,
     owner: req.user._id,
     bookedKg: load.kg,
     loads: [{ ...load, farmer: req.user._id }],
   });
-  res.status(201).json({ trip: presentTrip(await getTrip(trip._id), req.user) });
+  const trip = await getTrip(created._id);
+  await logActivity('arranged trip', req.user, tripName(trip));
+  await emailTripArranged(trip);
+  res.status(201).json({ trip: presentTrip(trip, req.user) });
 });
 
 router.get('/:id', async (req, res) => {
@@ -81,6 +86,8 @@ router.post('/:id/loads', requireUser, validateBody(loadSchema), async (req, res
     const message = left > 0 ? `Only ${left} kg of space is left.` : 'This lorry is full.';
     throw new HttpError(409, message, { kg: message });
   }
+  await logActivity('joined trip', req.user, `${tripName(trip)}, ${kg} kg of ${crop.toLowerCase()}`);
+  await emailTripJoined(trip, req.user);
   res.status(201).json({ trip: presentTrip(trip, req.user) });
 });
 
@@ -94,10 +101,14 @@ router.delete('/:id/loads/mine', requireUser, async (req, res) => {
   if (!load) throw new HttpError(404, 'You have no load on this lorry.');
 
   // Matching on the load id means a double click cannot give the space back twice.
-  await Trip.updateOne(
+  const { modifiedCount } = await Trip.updateOne(
     { _id: trip._id, 'loads._id': load._id },
     { $pull: { loads: { _id: load._id } }, $inc: { bookedKg: -load.kg } },
   );
+  if (modifiedCount) {
+    await logActivity('left trip', req.user, tripName(trip));
+    await emailTripLeft(trip, req.user, load);
+  }
   res.json({ trip: presentTrip(await getTrip(trip._id), req.user) });
 });
 
@@ -107,7 +118,7 @@ router.post('/:id/cancel', requireUser, async (req, res) => {
     throw new HttpError(403, 'Only the farmer who arranged the lorry can cancel it.');
   }
   if (trip.departAt <= new Date()) throw new HttpError(409, 'This lorry has already left.');
-  await Trip.updateOne({ _id: trip._id }, { $set: { status: 'cancelled' } });
+  await cancelTrip(trip, req.user);
   res.json({ trip: presentTrip(await getTrip(trip._id), req.user) });
 });
 

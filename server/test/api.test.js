@@ -16,18 +16,19 @@ test('accounts: register, session, sign out, sign in', async () => {
   await agent.post('/api/auth/logout').expect(204);
   assert.equal((await agent.get('/api/auth/me')).body.user, null);
 
-  await agent.post('/api/auth/login').send({ phone: agent.phone, password: 'wrong-one' }).expect(401);
-  await agent.post('/api/auth/login').send({ phone: agent.phone, password: 'tomato-crates' }).expect(200);
+  await agent.post('/api/auth/login').send({ login: agent.phone, password: 'wrong-one' }).expect(401);
+  await agent.post('/api/auth/login').send({ login: agent.phone, password: 'tomato-crates' }).expect(200);
+  await visitor().post('/api/auth/login').send({ login: agent.email.toUpperCase(), password: 'tomato-crates' }).expect(200);
 });
 
 test('accounts: bad input and repeated phone numbers are refused', async () => {
   const agent = await signUp();
-  const again = { name: 'Copy', phone: agent.phone, password: 'tomato-crates', town: 'madanapalle' };
+  const again = { name: 'Copy', phone: agent.phone, email: 'copy@example.com', password: 'tomato-crates', town: 'madanapalle' };
   await visitor().post('/api/auth/register').send(again).expect(409);
   const bad = await visitor().post('/api/auth/register').send({ ...again, phone: '123' }).expect(400);
   assert.match(bad.body.fields.phone, /10-digit/);
   // A query object in place of a string must not reach MongoDB.
-  await visitor().post('/api/auth/login').send({ phone: { $gt: '' }, password: 'x' }).expect(400);
+  await visitor().post('/api/auth/login').send({ login: { $gt: '' }, password: 'x' }).expect(400);
 });
 
 test('a forged session is ignored', async () => {

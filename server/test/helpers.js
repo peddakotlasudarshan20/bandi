@@ -26,11 +26,13 @@ let nextPhone = 9000000000;
 export async function signUp(name = 'Test Farmer') {
   const agent = request.agent(app);
   const phone = String(nextPhone++);
+  const email = `farmer${phone}@example.com`;
   const res = await agent
     .post('/api/auth/register')
-    .send({ name, phone, password: 'tomato-crates', town: 'madanapalle' });
+    .send({ name, phone, email, password: 'tomato-crates', town: 'madanapalle' });
   if (res.status !== 201) throw new Error(JSON.stringify(res.body));
   agent.phone = phone;
+  agent.email = email;
   return agent;
 }
 

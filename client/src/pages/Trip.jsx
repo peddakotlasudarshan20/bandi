@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { splitHire } from '@shared/money.js';
+import ConfirmButton from '../components/ConfirmButton.jsx';
 import { Input, Select } from '../components/Field.jsx';
 import Lorry, { colorLoads } from '../components/lorry/Lorry.jsx';
 import PriceForm from '../components/PriceForm.jsx';
@@ -54,36 +55,6 @@ function JoinForm({ trip, form }) {
       {form.message && <p className="notice notice-bad" role="alert">{form.message}</p>}
       <button className="button" disabled={form.sending}>{form.sending ? 'Joining…' : 'Join this lorry'}</button>
     </form>
-  );
-}
-
-// Asks once more on the page itself before giving up a place or cancelling for everyone.
-function ConfirmButton({ label, question, action }) {
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const run = async () => {
-    setBusy(true);
-    try {
-      await action();
-      setAsking(false);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (!asking) return <button className="button button-plain" onClick={() => setAsking(true)}>{label}</button>;
-  return (
-    <div className="notice notice-bad" role="alertdialog" aria-label={label}>
-      <p>{error || question}</p>
-      <div className="actions">
-        <button className="button button-danger" onClick={run} disabled={busy} autoFocus>{label}</button>
-        <button className="button button-plain" onClick={() => setAsking(false)}>Go back</button>
-      </div>
-    </div>
   );
 }
 

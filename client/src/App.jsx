@@ -4,12 +4,15 @@ import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import RequireUser from './components/RequireUser.jsx';
 import Account from './pages/Account.jsx';
+import Admin from './pages/Admin.jsx';
 import Compare from './pages/Compare.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 import Home from './pages/Home.jsx';
 import MyTrips from './pages/MyTrips.jsx';
 import NewTrip from './pages/NewTrip.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Prices from './pages/Prices.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import Trip from './pages/Trip.jsx';
 import Trips from './pages/Trips.jsx';
 
@@ -35,6 +38,9 @@ export default function App() {
           <Route path="/prices" element={<Prices />} />
           <Route path="/sign-in" element={<Account key="in" mode="signin" />} />
           <Route path="/register" element={<Account key="up" mode="register" />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/admin" element={<RequireUser admin><Admin /></RequireUser>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -31,6 +31,7 @@ export default function Header() {
           {ready && user && (
             <>
               <NavLink to="/my-trips">My trips</NavLink>
+              {user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
               <button className="link-button" onClick={leave}>Sign out</button>
             </>
           )}
