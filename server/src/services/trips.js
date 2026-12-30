@@ -24,6 +24,17 @@ export function loadsNear(place) {
 export const sharesFinal = (trip) => Boolean(trip.closedAt) || trip.departAt <= new Date();
 export const someonePaid = { loads: { $elemMatch: { 'payment.status': { $in: ['sent', 'received'] } } } };
 
+// Which of these users have ever been on a trip. Past and cancelled trips count too,
+// because showing them needs the people who were on them.
+export async function usersWithTrips(ids) {
+  const [owners, farmers] = await Promise.all([
+    Trip.distinct('owner', { owner: { $in: ids } }),
+    Trip.distinct('loads.farmer', { 'loads.farmer': { $in: ids } }),
+  ]);
+  const found = new Set([...owners, ...farmers].map(String));
+  return new Set(ids.map(String).filter((id) => found.has(id)));
+}
+
 // Used by the farmer who arranged the lorry and by an admin.
 export async function cancelTrip(trip, by) {
   const { modifiedCount } = await Trip.updateOne(

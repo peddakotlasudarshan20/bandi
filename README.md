@@ -126,7 +126,7 @@ Decisions worth knowing about:
 | `GET /api/prices?crop=`, `POST /api/prices` | Price board, and add a price |
 | `GET /api/places`, `GET /api/places/search?q=` | Markets and crops, and the place search |
 | `GET /api/admin/overview`, `/users`, `/trips`, `/prices`, `/logs` | Admin lists |
-| `PATCH /api/admin/users/:id`, `POST /api/admin/trips/:id/cancel`, `DELETE /api/admin/prices/:id` | Admin actions |
+| `PATCH /api/admin/users/:id`, `DELETE /api/admin/users/:id` (only without trips), `POST /api/admin/trips/:id/cancel`, `DELETE /api/admin/prices/:id` | Admin actions |
 
 ## Set up
 

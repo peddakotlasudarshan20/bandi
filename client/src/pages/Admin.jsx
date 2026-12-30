@@ -66,6 +66,18 @@ function Users({ onChange }) {
                     onChange();
                   }}
                 />
+              )}{' '}
+              {user.role !== 'admin' && !user.sample && !user.hasTrips && (
+                <ConfirmButton
+                  small
+                  label="Delete"
+                  question="Delete this user for good?"
+                  action={async () => {
+                    await api(`/admin/users/${user.id}`, { method: 'DELETE' });
+                    reload();
+                    onChange();
+                  }}
+                />
               )}
             </td>
           </>
