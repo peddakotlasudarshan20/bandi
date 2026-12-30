@@ -21,6 +21,7 @@ const CROP_COLORS = {
   Ginger: '#cda766',
   Banana: '#f2cf3b',
   Mango: '#f5a623',
+  Watermelon: '#1f5c38',
 };
 const PER_CRATE = 6;
 const STEP = { x: 0.59, y: 0.35, z: 0.53 };

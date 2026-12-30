@@ -73,6 +73,18 @@ test('payment: after someone pays, the driver, the shares and the trip are fixed
   await friend.delete(`${url}/loads/mine`).expect(200);
 });
 
+test('payment: a cancelled trip cannot be paid', async () => {
+  const { owner, friend, url } = await lorryWithFriend();
+  // Closed first, so that only the cancellation can be what stops the payment.
+  await owner.post(`${url}/close`).expect(200);
+  await owner.post(`${url}/cancel`).expect(200);
+  for (const farmer of [owner, friend]) {
+    const res = await farmer.post(`${url}/loads/mine/paid`).send({ paid: true }).expect(409);
+    assert.match(res.body.error, /cancelled/);
+    assert.equal(mineOf(await farmer.get(url).expect(200)).payment, 'due');
+  }
+});
+
 test('driver: an older trip without one needs a driver before closing', async () => {
   const { owner, friend, url } = await lorryWithFriend();
   await Trip.updateOne({ _id: url.split('/').pop() }, { $unset: { driver: 1, origin: 1 } });

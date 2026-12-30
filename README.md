@@ -164,7 +164,7 @@ repository and import your `.env` file under Environment Variables. `vercel.json
 npm test         # needs MongoDB on localhost:27017, or set TEST_MONGODB_URI
 ```
 
-The same tests run on GitHub for every pull request. There are 48: 39 for the API and its calculations, run against a real MongoDB database that is deleted afterwards,
+The same tests run on GitHub for every pull request. There are 49: 40 for the API and its calculations, run against a real MongoDB database that is deleted afterwards,
 and 9 for the browser code. The main workflows (register, arrange, join, close, pay, confirm, leave, add a price) were also checked in Chrome
 at desktop and phone sizes.
 
@@ -175,7 +175,14 @@ Bugs found while testing:
 
 ## AI development experience
 
-This section is not written yet.
+Bandi was built with two AI tools. Claude wrote most of the application from my requirements, such as driver contact,
+payment by QR code, the admin page and cover for all of India. I then used Code0 in VS Code for these three tasks:
+
+| Task with Code0 | How it helped | What I verified | Outcome |
+| --- | --- | --- | --- |
+| Understand how two farmers are stopped from booking the same space | Explained the booking code in `server/src/routes/trips.js` | Compared its answer with the code in that file | I can explain the atomic update that checks and books in one step |
+| Add Watermelon to the crops | Changed the crop list on the server and added a crate colour for the 3D lorry | Opened the app and saw Watermelon in the crop list | Farmers can book and price watermelon (commit 4d15455) |
+| Test that a cancelled trip cannot be paid | Wrote a test that closes and cancels a trip, then tries to pay for it | Ran `npm test` and it passed | The rule is now protected by a test (commit f490925) |
 
 ## Known limitations
 

@@ -84,7 +84,7 @@ export const MARKETS = [
 
 export const CROPS = [
   'Tomato', 'Onion', 'Potato', 'Green chilli', 'Beans', 'Brinjal', 'Cabbage', 'Cauliflower', 'Carrot', 'Capsicum',
-  'Okra', 'Cucumber', 'Garlic', 'Ginger', 'Banana', 'Mango',
+  'Okra', 'Cucumber', 'Garlic', 'Ginger', 'Banana', 'Mango', 'Watermelon',
 ];
 
 export const findTown = (id) => TOWNS.find((t) => t.id === id);
