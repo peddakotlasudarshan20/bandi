@@ -9,7 +9,7 @@ import { Trip } from '../models/Trip.js';
 import { User } from '../models/User.js';
 import { ACTIONS, logActivity } from '../services/activity.js';
 import { emailReady } from '../services/email.js';
-import { cancelTrip, populateTrip, presentTrip } from '../services/trips.js';
+import { cancelTrip, populateTrip, presentTrip, usersWithTrips } from '../services/trips.js';
 import { adminListSchema, adminLogSchema, blockSchema } from './schemas.js';
 
 const router = Router();
@@ -48,9 +48,16 @@ router.get('/users', validateQuery(adminListSchema), async (req, res) => {
   const { page, search } = req.filters;
   const filter = search ? { $or: ['name', 'phone', 'email'].map((field) => ({ [field]: contains(search) })) } : {};
   const { items, ...rest } = await getPage(User, filter, { createdAt: -1 }, page);
+  const withTrips = await usersWithTrips(items.map((u) => u._id));
   res.json({
     ...rest,
-    items: items.map((u) => ({ ...u.toPublic(), blocked: u.blocked, sample: u.sample, createdAt: u.createdAt })),
+    items: items.map((u) => ({
+      ...u.toPublic(),
+      blocked: u.blocked,
+      sample: u.sample,
+      createdAt: u.createdAt,
+      hasTrips: withTrips.has(u.id),
+    })),
   });
 });
 
@@ -64,7 +71,24 @@ router.patch('/users/:id', validateBody(blockSchema), async (req, res) => {
   res.json({ id: user.id, blocked: user.blocked });
 });
 
-router.get('/trips', validateQuery(adminListSchema), async (req, res) => {
+router.delete('/users/:id', async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) throw new HttpError(404, 'That user was not found.');
+  if (user.role === 'admin') throw new HttpError(409, 'An admin account cannot be deleted.');
+  if (user.sample) throw new HttpError(409, 'A sample account cannot be deleted.');
+
+  // Blocked before looking for trips, so that they cannot book one in between.
+  await User.updateOne({ _id: user._id }, { blocked: true });
+  if ((await usersWithTrips([user._id])).size) {
+    await User.updateOne({ _id: user._id }, { blocked: user.blocked });
+    throw new HttpError(409, 'This user has been on a trip, so they cannot be deleted. Block them instead.');
+  }
+  const { deletedCount } = await User.deleteOne({ _id: user._id });
+  if (deletedCount) await logActivity('deleted user', req.user, user.name);
+  res.status(204).end();
+});
+
+router.get('/trips',validateQuery(adminListSchema), async (req, res) => {
   const { items, ...rest } = await getPage(Trip, {}, { createdAt: -1 }, req.filters.page, populateTrip);
   res.json({ ...rest, items: items.map((trip) => presentTrip(trip, req.user)) });
 });

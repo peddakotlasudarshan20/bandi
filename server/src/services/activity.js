@@ -20,6 +20,7 @@ export const ACTIONS = [
   'deleted price',
   'blocked user',
   'unblocked user',
+  'deleted user',
   'email sent',
   'email failed',
   'email skipped',

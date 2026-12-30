@@ -121,6 +121,8 @@ test('admin: everything is closed to visitors and farmers', async () => {
     await farmer.get(`/api/admin/${path}`).expect(403);
   }
   await farmer.patch(`/api/admin/users/${id}`).send({ blocked: true }).expect(403);
+  await visitor().delete(`/api/admin/users/${id}`).expect(401);
+  await farmer.delete(`/api/admin/users/${id}`).expect(403);
   await farmer.post(`/api/admin/trips/${id}/cancel`).expect(403);
   await farmer.delete(`/api/admin/prices/${id}`).expect(403);
 });
@@ -147,6 +149,68 @@ test('admin: blocking ends the session at once, and unblocking restores it', asy
   const me = (await admin.get('/api/auth/me')).body.user;
   await admin.patch(`/api/admin/users/${me.id}`).send({ blocked: true }).expect(409);
   assert.equal((await admin.get('/api/admin/users?search=.*').expect(200)).body.items.length, 0);
+});
+
+const findUser = async (admin, { phone }) =>
+  (await admin.get(`/api/admin/users?search=${phone}`).expect(200)).body.items[0];
+
+test('admin: a user with no trips can be deleted, and their prices stay', async () => {
+  const admin = await signUpAdmin();
+  const farmer = await signUp('Leaving');
+  const { indiaDay } = await import('../src/lib/dates.js');
+  await farmer.post('/api/prices').send({ market: 'kolar', crop: 'Garlic', rupeesPerKg: 90, soldOn: indiaDay() }).expect(201);
+
+  const user = await findUser(admin, farmer);
+  assert.equal(user.hasTrips, false);
+  await admin.delete(`/api/admin/users/${user.id}`).expect(204);
+  await admin.delete(`/api/admin/users/${user.id}`).expect(404);
+  assert.equal(await findUser(admin, farmer), undefined);
+  assert.equal((await farmer.get('/api/auth/me')).body.user, null);
+  await visitor().post('/api/auth/login').send({ login: farmer.phone, password: 'tomato-crates' }).expect(401);
+
+  const { reports } = (await visitor().get('/api/prices?crop=Garlic').expect(200)).body;
+  assert.deepEqual(reports.map((r) => [r.rupeesPerKg, r.reporter]), [[90, 'A farmer']]);
+  const [log] = (await admin.get('/api/admin/logs?action=deleted%20user').expect(200)).body.items;
+  assert.deepEqual([log.userName, log.detail], ['Admin', 'Leaving']);
+});
+
+test('admin: anyone who has been on a trip cannot be deleted, even after it is cancelled', async () => {
+  const admin = await signUpAdmin();
+  const owner = await signUp('Owner');
+  const friend = await signUp('Friend');
+  const { body } = await owner.post('/api/trips').send(tripBody()).expect(201);
+  await friend.post(`/api/trips/${body.trip.id}/loads`).send({ crop: 'Beans', kg: 100 }).expect(201);
+
+  const refused = async () => {
+    for (const farmer of [owner, friend]) {
+      const user = await findUser(admin, farmer);
+      assert.equal(user.hasTrips, true);
+      const res = await admin.delete(`/api/admin/users/${user.id}`).expect(409);
+      assert.match(res.body.error, /on a trip/);
+      // The refusal must not leave them blocked.
+      assert.equal((await farmer.get('/api/auth/me')).body.user.id, user.id);
+    }
+  };
+  await refused();
+  await owner.post(`/api/trips/${body.trip.id}/cancel`).expect(200);
+  await refused();
+
+  // Someone who was already blocked stays blocked.
+  const { id } = await findUser(admin, friend);
+  await admin.patch(`/api/admin/users/${id}`).send({ blocked: true }).expect(200);
+  await admin.delete(`/api/admin/users/${id}`).expect(409);
+  assert.equal((await findUser(admin, friend)).blocked, true);
+});
+
+test('admin: admin and sample accounts cannot be deleted', async () => {
+  const admin = await signUpAdmin();
+  const sample = await signUp('Sample');
+  await User.updateOne({ phone: sample.phone }, { sample: true });
+  for (const who of [admin, sample]) {
+    const { id } = await findUser(admin, who);
+    await admin.delete(`/api/admin/users/${id}`).expect(409);
+    assert.ok(await User.exists({ _id: id, blocked: false }));
+  }
 });
 
 test('admin: cancel a trip, delete a price, and read it all in the logs', async () => {
