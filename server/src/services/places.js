@@ -6,6 +6,9 @@ import { Place } from '../models/Place.js';
 const GEOCODER = 'https://geocoding-api.open-meteo.com/v1/search';
 const cache = new Map();
 
+// The search spells some names with marks, such as "Lāsalgaon". Farmers write them without.
+const plain = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
 async function askGeocoder(text) {
   const params = new URLSearchParams({ name: text, count: '10', language: 'en', format: 'json', countryCode: 'IN' });
   const res = await fetch(`${GEOCODER}?${params}`, { signal: AbortSignal.timeout(5000) });
@@ -15,8 +18,8 @@ async function askGeocoder(text) {
     .filter((r) => r.country_code === 'IN')
     .map((r) => ({
       id: `in-${r.id}`,
-      name: r.name,
-      area: [r.admin2, r.admin1].filter((part) => part && part !== r.name).join(', '),
+      name: plain(r.name),
+      area: plain([r.admin2, r.admin1].filter((part) => part && part !== r.name).join(', ')),
       lat: r.latitude,
       lon: r.longitude,
     }));

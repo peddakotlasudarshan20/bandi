@@ -86,7 +86,7 @@ test('driver: an older trip without one needs a driver before closing', async ()
 });
 
 test('places: any village in India can be found and used', async (t) => {
-  const village = { id: 1, name: 'Ralegan Siddhi', latitude: 18.91, longitude: 74.41, country_code: 'IN', admin1: 'Maharashtra', admin2: 'Ahmednagar' };
+  const village = { id: 1, name: 'Rālegan Siddhi', latitude: 18.91, longitude: 74.41, country_code: 'IN', admin1: 'Maharashtra', admin2: 'Ahmednagar' };
   const fetchMock = mock.method(globalThis, 'fetch', async () =>
     Response.json({ results: [village, { ...village, id: 2, country_code: 'NP' }] }));
   t.after(() => fetchMock.mock.restore());
