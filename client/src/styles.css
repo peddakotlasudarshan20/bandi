@@ -187,7 +187,32 @@ tfoot td { font-weight: 600; border-bottom: 0; }
 .split-hire { background: var(--blue); }
 .split-fee { background: var(--red); }
 
+/* Sign in */
+.google-area { margin-top: 1.5rem; }
+.google-button { min-height: 44px; }
+.or { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0 0; color: var(--soft); }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+
+/* Admin */
+.counts { display: grid; grid-template-columns: repeat(6, auto); gap: 1rem 2rem; margin: 1rem 0 1.5rem; padding: 1rem 0; border-block: 2px solid var(--ink); }
+.counts dt { color: var(--soft); font-size: 0.9375rem; }
+.counts dd { margin: 0; font: 700 1.875rem/1.1 var(--display); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin: 1.5rem 0 1.25rem; border-bottom: 1px solid var(--line); }
+.tabs button { font: 600 1.0625rem/1 var(--body); color: var(--soft); background: none; border: 0; border-bottom: 4px solid transparent; padding: 0.8rem 0; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs [aria-current] { color: var(--ink); border-color: var(--red); }
+.filter-button { align-self: end; height: 3rem; }
+.button-small { font-size: 0.9375rem; padding: 0.4rem 0.8rem; }
+.admin-table td { vertical-align: middle; }
+.row-action { text-align: right; min-width: 12rem; }
+.confirm-row .actions { justify-content: flex-end; flex-wrap: nowrap; gap: 0.5rem; }
+.confirm-row p { color: #a82113; margin: 0 0 0.35rem; }
+.tag { font-size: 0.8125rem; font-weight: 600; background: var(--marigold); border-radius: 3px; padding: 0.05rem 0.4rem; }
+.tag-bad { background: var(--red); color: #fff; }
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--soft); }
+
 @media (max-width: 62rem) {
+  .counts { grid-template-columns: repeat(3, 1fr); }
   .trip-grid, .form-with-lorry, .compare-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .lorry-side { position: static; order: -1; }
   .compare-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: end; }
