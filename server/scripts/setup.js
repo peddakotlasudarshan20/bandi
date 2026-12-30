@@ -46,9 +46,5 @@ if (smtpUser) {
   values.SMTP_PASS = (await ask('Its 16-letter app password: ', { hidden: true })).replace(/\s/g, '');
 }
 
-console.log('\nContinue with Google (optional).');
-const google = await ask('Google client ID (ends in .apps.googleusercontent.com): ');
-if (google) values.GOOGLE_CLIENT_ID = google;
-
 writeFileSync(file, setEnvValues(before, values), { mode: 0o600 });
 console.log('\nSaved to .env. Next, run: npm run admin\n');

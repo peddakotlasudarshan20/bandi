@@ -117,10 +117,10 @@ npm run setup    # asks for your private settings and saves them in .env
 npm run admin    # creates the admin account
 ```
 
-`npm run setup` needs only the MongoDB connection string. These two are optional:
+`npm run setup` needs only the MongoDB connection string. The rest is optional:
 
 - **Email:** a Gmail address and an [app password](https://myaccount.google.com/apppasswords), which needs 2-Step Verification.
-- **Continue with Google:** a client ID from [Google Cloud](https://console.cloud.google.com/auth/clients). Choose "Web application" and add
+- **Continue with Google:** already set for this site. To host your own copy, replace `GOOGLE_CLIENT_ID` in `.env` with a client ID from [Google Cloud](https://console.cloud.google.com/auth/clients). Choose "Web application" and add
   `http://localhost`, `http://localhost:3000` and your live address as authorized JavaScript origins.
 
 There is no default admin password. `npm run admin` asks for one and stores only its hash.

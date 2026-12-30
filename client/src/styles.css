@@ -187,6 +187,8 @@ tfoot td { font-weight: 600; border-bottom: 0; }
 .split-hire { background: var(--blue); }
 .split-fee { background: var(--red); }
 
+.prose h2 { margin-top: 1.75rem; }
+
 /* Sign in */
 .google-area { margin-top: 1.5rem; }
 .google-button { min-height: 44px; }
